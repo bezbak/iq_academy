@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}telc - Zertifikate{% endblock %}
+
+{% block extra_css %}
+<style>
+    .search-section {
+        margin-bottom: 3rem;
+    }
+    
+    .search-form {
+        background-color: #f9f9f9;
+        padding: 2rem;
+        border-radius: 4px;
+        border: 1px solid #e0e0e0;
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-group {
+        margin-bottom: 0;
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-end;
+    }
+    
+    .description {
+        color: #666;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+    }
+    
+    .digital-section {
+        background-color: #f0f0f0;
+        padding: 2rem;
+        border-radius: 4px;
+        margin-top: 2rem;
+    }
+    
+    .digital-section h3 {
+        font-size: 1.3rem;
+        margin-bottom: 1rem;
+        font-weight: bold;
+    }
+    
+    .digital-description {
+        color: #666;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+    
+    @media (max-width: 768px) {
+        .search-form {
+            padding: 1.5rem;
+        }
+        
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+        
+        .form-actions {
+            flex-direction: column;
+        }
+        
+        .form-actions .btn-search {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-main">
+    <!-- Title -->
+    <h1 class="section-title">Verifikation von telc Zertifikaten</h1>
+    
+    <!-- Description -->
+    <p class="description">
+        Verifizieren Sie die Ergebnisse eines telc Zertifikats durch die Eingabe von Geburtsdatum, 
+        Teilnehmernummer und Datum der Ausstellung.<br><br>
+        Bitte beachten Sie, dass alle Prüfungen mit einem Ausstellungsdatum ab 01.10.2021 auf dieser 
+        Seite verifiziert werden können.<br><br>
+        <strong>Ausnahme DTZ (Deutsch-Test für Zuwanderer):</strong> Dieser kann nur für die Zeit vom 
+        01.10.2021 bis 31.12.2022 verifiziert werden.
+    </p>
+    
+    <!-- Search Form -->
+    <div class="search-section">
+        <form method="post" class="search-form">
+            {% csrf_token %}
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="participant_number" class="form-label">Teilnehmernummer</label>
+                    <input type="text" class="form-control" id="participant_number" name="participant_number" 
+                           placeholder="z.B. D123456" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="birth_date" class="form-label">Geburtsdatum</label>
+                    <input type="text" class="form-control" id="birth_date" name="birth_date" 
+                           placeholder="DD.MM.YYYY" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="issue_date" class="form-label">Datum der Ausstellung</label>
+                    <input type="text" class="form-control" id="issue_date" name="issue_date" 
+                           placeholder="DD.MM.YYYY" required>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn-search">
+                    <i class="fas fa-search"></i> Zertifikat suchen
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Digital Certificates Section -->
+    <div class="digital-section">
+        <h3>Verifikation von digitalen telc Zertifikaten</h3>
+        
+        <p class="digital-description">
+            telc Prüfungsergebnisse werden in Zukunft nicht mehr auf Papier ausgegeben, sondern als 
+            besonders sicheres digitales Zertifikat oder bei nicht bestandener Prüfung als digitaler 
+            Ergebnisbogen. Derzeit wird dieses Verfahren pilotiert. Gedruckte Prüfungsergebnisse sind 
+            noch die Regel, jedoch werden erste voll digitale Zertifikate und Ergebnisbogen bereits ausgegeben.
+        </p>
+        
+        <p class="digital-description">
+            Verifizieren Sie die Ergebnisse eines digitalen telc Zertifikats oder Ergebnisbogens durch 
+            die Eingabe der Identifikationsnummer.
+        </p>
+        
+        <form method="post" class="mt-3">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="credential_id" class="form-label">Identifikationsnummer</label>
+                <div style="display: flex; gap: 1rem;">
+                    <input type="text" class="form-control" id="credential_id" name="credential_id" 
+                           placeholder="telc-xxxxxxx" style="flex: 1;">
+                    <button type="submit" class="btn-search">Absenden</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

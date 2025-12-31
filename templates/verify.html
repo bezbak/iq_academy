@@ -1,0 +1,362 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ cert.exam_name }} - Zertifikat Verifikation{% endblock %}
+
+{% block extra_css %}
+<style>
+    .verify-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    .verify-header {
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .verify-description {
+        color: #666;
+        font-size: 0.95rem;
+        margin-bottom: 2rem;
+    }
+    
+    .certificate-title {
+        font-size: 3rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+        color: #1a1a1a;
+    }
+    
+    .exam-name {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #1a1a1a;
+        margin-bottom: 0.3rem;
+    }
+    
+    .exam-level {
+        font-size: 0.95rem;
+        color: #666;
+        font-style: italic;
+        margin-bottom: 2rem;
+    }
+    
+    .info-section {
+        margin-bottom: 2rem;
+    }
+    
+    .info-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .info-item {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .info-label {
+        font-size: 0.85rem;
+        color: #999;
+        margin-bottom: 0.3rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .info-value {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1a1a1a;
+    }
+    
+    .scores-section {
+        margin-bottom: 2rem;
+    }
+    
+    .scores-title {
+        font-size: 1.1rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+        color: #1a1a1a;
+    }
+    
+    .score-total {
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .score-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 0.95rem;
+    }
+    
+    .score-name {
+        color: #333;
+    }
+    
+    .score-value {
+        font-weight: 600;
+        color: #1a1a1a;
+    }
+    
+    .score-value::after {
+        content: ' Punkte';
+        font-weight: normal;
+        color: #999;
+        font-size: 0.85rem;
+    }
+    
+    .summary-box {
+        background-color: #f9f9f9;
+        padding: 1.5rem;
+        border-radius: 4px;
+        border: 1px solid #e0e0e0;
+        margin-bottom: 2rem;
+    }
+    
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        font-size: 0.95rem;
+    }
+    
+    .summary-row:last-child {
+        margin-bottom: 0;
+    }
+    
+    .summary-label {
+        color: #666;
+    }
+    
+    .summary-value {
+        font-weight: 600;
+        color: #1a1a1a;
+    }
+    
+    .grade-box {
+        background-color: #e8f5e9;
+        border: 2px solid #4caf50;
+        padding: 1.5rem;
+        border-radius: 4px;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .grade-label {
+        font-size: 0.85rem;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .grade-value {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: #2e7d32;
+    }
+    
+    .download-button {
+        display: inline-block;
+        background-color: var(--telc-red);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 4px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: background-color 0.3s;
+        margin-top: 1rem;
+    }
+    
+    .download-button:hover {
+        background-color: #b71c1c;
+        color: white;
+        text-decoration: none;
+    }
+    
+    .back-link {
+        display: inline-block;
+        color: var(--telc-red);
+        text-decoration: none;
+        margin-bottom: 1.5rem;
+        font-weight: 500;
+    }
+    
+    .back-link:hover {
+        text-decoration: underline;
+    }
+    
+    @media (max-width: 768px) {
+        .certificate-title {
+            font-size: 2rem;
+        }
+        
+        .info-row {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .score-item {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-main">
+    <div class="verify-container">
+        <!-- Back link -->
+        <a href="/" class="back-link">
+            <i class="fas fa-arrow-left"></i> Zurück zur Suche
+        </a>
+        
+        <!-- Verification info -->
+        <div class="verify-header">
+            <h1 class="section-title">Verifikation von telc Zertifikaten</h1>
+            <p class="verify-description">
+                Hier können Sie die Ergebnisse des Ihnen vorliegenden telc Zertifikats verifizieren. 
+                Vergleichen Sie dazu die folgende Anzeige mit dem Ihnen vorgelegten Ausdruck des Zertifikats.
+            </p>
+        </div>
+        
+        <!-- Certificate -->
+        <div class="info-section">
+            <h2 class="certificate-title">Zertifikat</h2>
+            
+            <!-- Exam info -->
+            <div class="exam-name">{{ cert.exam_name }}</div>
+            <div class="exam-level">{{ cert.exam_level }} · <em>Council of Europe level</em></div>
+            
+            <!-- Personal info -->
+            <div class="info-row">
+                <div class="info-item">
+                    <div class="info-value">{{ cert.last_name }}</div>
+                    <div class="info-label">Name</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-value">{{ cert.first_name }}</div>
+                    <div class="info-label">Vorname</div>
+                </div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-item">
+                    <div class="info-value">{{ cert.birth_date }}</div>
+                    <div class="info-label">Geburtsdatum</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-value">{{ cert.birth_place }}</div>
+                    <div class="info-label">Geburtsort</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Written exam -->
+        <div class="scores-section">
+            <div class="scores-title">Schriftliche Prüfung</div>
+            
+            <div class="score-total">
+                {{ cert.written_total }} / {{ cert.written_max }} Punkte
+            </div>
+            
+            <div class="score-item">
+                <span class="score-name">• Leseverstehen</span>
+                <span class="score-value">{{ cert.reading_score }} / {{ cert.reading_max }}</span>
+            </div>
+            
+            <div class="score-item">
+                <span class="score-name">• Sprachbausteine</span>
+                <span class="score-value">{{ cert.grammar_score }} / {{ cert.grammar_max }}</span>
+            </div>
+            
+            <div class="score-item">
+                <span class="score-name">• Hörverstehen</span>
+                <span class="score-value">{{ cert.listening_score }} / {{ cert.listening_max }}</span>
+            </div>
+            
+            <div class="score-item">
+                <span class="score-name">• Schriftlicher Ausdruck</span>
+                <span class="score-value">{{ cert.writing_score }} / {{ cert.writing_max }}</span>
+            </div>
+        </div>
+        
+        <!-- Oral exam -->
+        <div class="scores-section">
+            <div class="scores-title">Mündliche Prüfung</div>
+            
+            <div class="score-total">
+                {{ cert.oral_total }} / {{ cert.oral_max }} Punkte
+            </div>
+            
+            <div class="score-item">
+                <span class="score-name">• Präsentation</span>
+                <span class="score-value">{{ cert.presentation_score }} / {{ cert.presentation_max }}</span>
+            </div>
+            
+            <div class="score-item">
+                <span class="score-name">• Diskussion</span>
+                <span class="score-value">{{ cert.discussion_score }} / {{ cert.discussion_max }}</span>
+            </div>
+            
+            <div class="score-item">
+                <span class="score-name">• Problemlösung</span>
+                <span class="score-value">{{ cert.problem_solving_score }} / {{ cert.problem_solving_max }}</span>
+            </div>
+        </div>
+        
+        <!-- Summary -->
+        <div class="summary-box">
+            <div class="summary-row">
+                <span class="summary-label">Summe</span>
+                <span class="summary-value">{{ cert.total_score }} / {{ cert.total_max }} Punkte</span>
+            </div>
+            
+            <div class="summary-row">
+                <span class="summary-label">Prädikat</span>
+                <span class="summary-value">{{ cert.grade }}</span>
+            </div>
+        </div>
+        
+        <!-- Additional info -->
+        <div class="info-row">
+            <div class="info-item">
+                <div class="info-value">{{ cert.exam_date }}</div>
+                <div class="info-label">Datum der Prüfung</div>
+            </div>
+            <div class="info-item">
+                <div class="info-value">{{ cert.participant_number }}</div>
+                <div class="info-label">Teilnehmernummer</div>
+            </div>
+        </div>
+        
+        <div class="info-row">
+            <div class="info-item">
+                <div class="info-value">{{ cert.issue_date }}</div>
+                <div class="info-label">Datum der Ausstellung</div>
+            </div>
+            <div class="info-item">
+                <div class="info-value">{{ cert.exam_center }}</div>
+                <div class="info-label">Prüfungszentrum</div>
+            </div>
+        </div>
+        
+        <!-- Download button -->
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="{% url 'download' cert.token %}" class="download-button">
+                <i class="fas fa-download"></i> PDF herunterladen
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
